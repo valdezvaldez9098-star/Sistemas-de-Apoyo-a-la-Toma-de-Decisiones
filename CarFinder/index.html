@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CarFinder: sistema de recomendación de autos de segunda mano con similitud del coseno ajustado." />
+  <title>CarFinder · Autos de segunda mano recomendados para ti</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3ECF%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="brand" data-view="inicio" aria-label="Ir al inicio">
+        <span class="brand-mark">CF</span>
+        <span class="brand-text">Car<span>Finder</span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-link" data-view="inicio">Inicio</button>
+        <button class="nav-link" data-view="catalogo">Catálogo</button>
+        <button class="nav-link" data-view="recomendaciones">Para ti</button>
+        <button class="nav-link" data-view="metodo">Cómo funciona</button>
+        <button class="nav-link" data-view="acerca">Acerca de</button>
+      </nav>
+
+      <div class="user-area" id="userArea"></div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== INICIO ===================== -->
+    <section id="view-inicio" class="view">
+      <div class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <span class="pill">Sistema de recomendación · Coseno ajustado</span>
+            <h1>Encuentra tu próximo auto de segunda mano, <span class="accent">a tu medida</span>.</h1>
+            <p class="hero-lead">
+              CarFinder aprende de tus gustos desde el primer momento: elige las categorías
+              que te interesan y recibe recomendaciones personalizadas al instante.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-view="catalogo">Explorar catálogo</button>
+              <button class="btn btn-ghost" id="heroRegister">Crear cuenta</button>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-card">
+              <div class="hero-car" id="heroCarArt"></div>
+              <div class="hero-card-body">
+                <strong>Recomendación inteligente</strong>
+                <span>Basada en tus categorías e interacciones</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <div class="section-head">
+          <div>
+            <h2>Populares esta semana</h2>
+            <p class="muted">Los autos con mejor valoración y más interacciones de la comunidad.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-view="catalogo">Ver todo</button>
+        </div>
+        <div class="car-grid" id="homePopular"></div>
+      </div>
+
+      <div class="container section-block">
+        <div class="feature-grid">
+          <div class="feature">
+            <div class="feature-icon">🎯</div>
+            <h3>Recomendaciones desde el inicio</h3>
+            <p>Sin historial: usamos tus categorías de interés para evitar el arranque en frío.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">📊</div>
+            <h3>Similitud del coseno ajustado</h3>
+            <p>Comparamos autos a partir de las calificaciones de usuarios con gustos parecidos.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">🔄</div>
+            <h3>Se adapta a ti</h3>
+            <p>Cada vez que ves, guardas, calificas o compras un auto, tus recomendaciones cambian.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CATÁLOGO ===================== -->
+    <section id="view-catalogo" class="view hidden">
+      <div class="container section-block">
+        <div class="section-head">
+          <div>
+            <h2>Catálogo de autos</h2>
+            <p class="muted">Explora, filtra y califica. Tus interacciones mejoran tus recomendaciones.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="searchInput">Buscar</label>
+            <input type="search" id="searchInput" placeholder="Marca, modelo o palabra clave..." />
+          </div>
+          <div class="field">
+            <label for="categoryFilter">Categoría</label>
+            <select id="categoryFilter"></select>
+          </div>
+          <div class="field">
+            <label for="brandFilter">Marca</label>
+            <select id="brandFilter"></select>
+          </div>
+          <div class="field">
+            <label for="sortSelect">Ordenar por</label>
+            <select id="sortSelect">
+              <option value="relevancia">Mejor valorados</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+              <option value="anio-desc">Año: más reciente</option>
+              <option value="km-asc">Menor kilometraje</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="priceRange">Precio máx: <span id="priceLabel"></span></label>
+            <input type="range" id="priceRange" min="100000" max="1300000" step="50000" />
+          </div>
+          <button class="btn btn-ghost btn-sm" id="clearFilters">Limpiar</button>
+        </div>
+
+        <p class="results-count muted" id="catalogCount"></p>
+        <div class="car-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PARA TI ===================== -->
+    <section id="view-recomendaciones" class="view hidden">
+      <div class="container section-block">
+        <div id="recoHeader"></div>
+        <div class="reco-layout">
+          <div>
+            <div class="car-grid" id="recoGrid"></div>
+          </div>
+          <aside class="side-panel" id="simPanel"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO FUNCIONA ===================== -->
+    <section id="view-metodo" class="view hidden">
+      <div class="container section-block prose">
+        <span class="pill">Módulo del método</span>
+        <h2>Cómo decidimos qué auto recomendarte</h2>
+        <p>
+          CarFinder utiliza un <strong>sistema de recomendación colaborativo</strong> basado en la
+          <strong>similitud del coseno ajustado</strong> (adjusted cosine similarity). A continuación
+          se explica el proceso completo, desde los datos hasta la recomendación final.
+        </p>
+
+        <h3>1. Matriz de preferencias usuario × auto</h3>
+        <p>
+          Cada usuario (simulado o nuevo) tiene un puntaje por cada auto. La calificación
+          explícita (1 a 5 estrellas) se combina con las interacciones implícitas:
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Acción</th><th>Puntaje implícito</th></tr></thead>
+            <tbody>
+              <tr><td>Ver el detalle</td><td>2.5</td></tr>
+              <tr><td>Guardar en favoritos</td><td>4.0</td></tr>
+              <tr><td>Comprar / marcar como comprado</td><td>5.0</td></tr>
+              <tr><td>Calificación explícita</td><td>1 a 5 (tiene prioridad)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Coseno ajustado entre ítems</h3>
+        <p>
+          Para dos autos <em>i</em> y <em>j</em> se calcula su similitud a partir de las
+          calificaciones de los usuarios que puntuaron ambos. El "ajuste" consiste en restar
+          a cada calificación la <strong>media del usuario</strong>, lo que elimina el sesgo de
+          quienes califican todo alto o todo bajo:
+        </p>
+        <div class="formula">
+          sim(i, j) = &Sigma;<sub>u</sub> (r<sub>u,i</sub> &minus; r&#772;<sub>u</sub>)(r<sub>u,j</sub> &minus; r&#772;<sub>u</sub>)
+          &nbsp;/&nbsp; &radic;( &Sigma;<sub>u</sub> (r<sub>u,i</sub> &minus; r&#772;<sub>u</sub>)<sup>2</sup>
+          &middot; &Sigma;<sub>u</sub> (r<sub>u,j</sub> &minus; r&#772;<sub>u</sub>)<sup>2</sup> )
+        </div>
+        <p class="muted">
+          r<sub>u,i</sub> es el puntaje del usuario <em>u</em> sobre el auto <em>i</em> y
+          r&#772;<sub>u</sub> es la media de todos sus puntajes. El resultado va de &minus;1 a 1:
+          cercano a 1 indica gustos muy parecidos entre los dos autos.
+        </p>
+
+        <h3>3. Predicción y ordenamiento</h3>
+        <p>
+          Para estimar cuánto te gustará un auto que aún no has puntuado, combinamos tu media
+          con la similitud de ese auto respecto a los autos que ya puntuaste:
+        </p>
+        <div class="formula">
+          pred(u, i) = r&#772;<sub>u</sub> + &Sigma;<sub>j&isin;I<sub>u</sub></sub> sim(i, j) &middot; (r<sub>u,j</sub> &minus; r&#772;<sub>u</sub>)
+          &nbsp;/&nbsp; &Sigma;<sub>j&isin;I<sub>u</sub></sub> |sim(i, j)|
+        </div>
+        <p>
+          Finalmente ordenamos los autos por predicción y mostramos los mejor posicionados.
+          A la predicción colaborativa le damos un peso del 75% y combinamos un 25% de
+          contenido (valoración media y popularidad) para estabilizar resultados con pocos datos.
+          Además aplicamos un pequeño refuerzo a los autos que pertenecen a tus categorías de
+          interés, para que las recomendaciones mantengan coherencia con tus preferencias.
+        </p>
+
+        <h3>4. Prevención del arranque en frío</h3>
+        <p>
+          Un usuario nuevo no tiene historial. Por eso, al registrarse elige sus
+          <strong>categorías de interés</strong> (Sedán, SUV, Hatchback, Pickup, Deportivo o
+          Minivan). Con esa información generamos recomendaciones inmediatas usando un filtro
+          por contenido: autos de sus categorías preferidas con mejor valoración y popularidad.
+          En cuanto interactúa con algunos autos, el motor cambia automáticamente al coseno ajustado.
+        </p>
+
+        <h3>5. Similitud entre usuarios</h3>
+        <p>
+          El panel "Usuarios parecidos a ti" compara tus puntajes con los de los demás usuarios
+          mediante la <strong>correlación de Pearson</strong> (coseno centrado) sobre los autos
+          en común, y lo expresa en porcentaje. Si todavía no tienes interacciones suficientes,
+          comparamos tu <strong>afinidad por categorías</strong> con la de los demás usuarios.
+        </p>
+
+        <div class="callout">
+          <strong>En resumen:</strong> categorías → arranque en frío; interacciones → matriz de
+          preferencias; coseno ajustado → autos parecidos; predicción → ranking personalizado que
+          se actualiza con cada acción.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ACERCA DE ===================== -->
+    <section id="view-acerca" class="view hidden">
+      <div class="container section-block prose">
+        <span class="pill">Acerca de</span>
+        <h2>CarFinder</h2>
+        <p>
+          CarFinder es un sitio de venta de <strong>autos de segunda mano</strong> con un sistema
+          de recomendación simulado. El proyecto fue desarrollado para la materia
+          <strong>Sistemas de Apoyo a la Toma de Decisión</strong>.
+        </p>
+
+        <h3>Equipo</h3>
+        <div class="authors">
+          <div class="author-card">
+            <div class="avatar">MG</div>
+            <div>
+              <strong>Marco Gerardo Gálvez Arredondo</strong>
+              <span>Integrante del equipo</span>
+            </div>
+          </div>
+          <div class="author-card">
+            <div class="avatar">JG</div>
+            <div>
+              <strong>José Aldair García Valdez</strong>
+              <span>Integrante del equipo</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Sobre los datos</h3>
+        <p>
+          El catálogo contiene <strong>52 autos</strong> con atributos reales (título, imagen,
+          descripción, precio, año, kilometraje, transmisión, combustible y categoría) y se
+          carga por simulación junto con <strong>12 usuarios</strong> que ya interactuaron con
+          los ítems. La "base de datos" se almacena en tu navegador mediante
+          <code>localStorage</code>: al entrar por primera vez se siembra automáticamente y lo
+          que hagas (registro, calificaciones, favoritos, compras) se guarda de forma local.
+        </p>
+        <p class="muted small">
+          Las fotografías de los vehículos se obtuvieron de la API pública de
+          <strong>Wikipedia / Wikimedia Commons</strong> y se almacenan localmente con fines
+          académicos. Cada foto conserva su licencia original; puedes consultar la ficha de
+          cada archivo desde el detalle del auto.
+        </p>
+
+        <div class="about-actions">
+          <button class="btn btn-ghost" id="resetDB">Reiniciar datos de demostración</button>
+          <button class="btn btn-danger" id="deleteAccount">Eliminar mi cuenta</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> CarFinder · Sistema de recomendación simulado</span>
+      <span class="muted">Coseno ajustado · Proyecto académico</span>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL AUTO ===================== -->
+  <div class="modal" id="carModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="carModal"></div>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="carModalTitle">
+      <button class="modal-close" data-close="carModal" aria-label="Cerrar">×</button>
+      <div id="carModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL REGISTRO ===================== -->
+  <div class="modal" id="authModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="authModal"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close="authModal" aria-label="Cerrar">×</button>
+      <div class="auth-head">
+        <h2 id="authTitle">Crea tu cuenta</h2>
+        <p class="muted">
+          Elige las categorías que te interesan para recibir recomendaciones desde el primer momento.
+        </p>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label class="field-label" for="authName">Tu nombre</label>
+        <input type="text" id="authName" maxlength="40" placeholder="Ej. Profesor Evaluador" required />
+        <span class="field-label">Categorías de interés (elige al menos una)</span>
+        <div class="checkbox-grid" id="authCategories"></div>
+        <p class="form-error" id="authError"></p>
+        <button type="submit" class="btn btn-primary btn-block">Crear cuenta y ver recomendaciones</button>
+        <p class="muted small">Tus datos se guardan únicamente en este navegador.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/recommender.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
