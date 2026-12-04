@@ -391,6 +391,55 @@ function renderSimilarityPanel(user, panel) {
     "</div>";
 }
 
+/* ---------- Render: datos en vivo dentro del módulo del método ---------- */
+
+function renderMethodLive() {
+  const box = $("#methodLive");
+  if (!box) return;
+  const user = currentUser();
+
+  if (!user) {
+    box.innerHTML =
+      '<div class="callout">' +
+        "Crea una cuenta o inicia sesión para ver aquí tus calificaciones y tu similitud " +
+        'con otros usuarios. <button class="btn btn-primary btn-sm" id="methodRegister">Crear cuenta</button>' +
+      "</div>";
+    return;
+  }
+
+  const ratedIds = Object.keys(user.ratings || {});
+  let rows;
+  if (!ratedIds.length) {
+    rows = '<tr><td colspan="3" class="muted">Aún no has calificado autos con estrellas. ' +
+      "Abre un auto del catálogo y califícalo de 1 a 5.</td></tr>";
+  } else {
+    rows = ratedIds.map(function (id) {
+      const car = getCar(DB, id);
+      if (!car) return "";
+      const v = user.ratings[id];
+      return "<tr><td>" + escapeHtml(car.title) + "</td>" +
+        "<td>" + starsHtml(v, false) + "</td>" +
+        "<td><strong>" + v + " / 5</strong></td></tr>";
+    }).join("");
+  }
+
+  box.innerHTML =
+    '<div class="reco-layout">' +
+      '<div><div class="side-card">' +
+        "<h3>Calificaciones de los ítems</h3>" +
+        '<p class="muted small">Calificaciones explícitas que has registrado con estrellas. ' +
+          "También cuentan las interacciones implícitas: ver (2.5), guardar (4) y comprar (5).</p>" +
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr><th>Auto</th><th>Estrellas</th><th>Puntaje</th></tr></thead>" +
+          "<tbody>" + rows + "</tbody>" +
+        "</table></div>" +
+      "</div></div>" +
+      '<aside class="side-panel" id="methodSimPanel"></aside>' +
+    "</div>";
+
+  renderSimilarityPanel(user, $("#methodSimPanel"));
+}
+
 /* ---------- Render: detalle del auto ---------- */
 
 function renderCarModal() {
@@ -496,6 +545,7 @@ function showView(name) {
 
   if (name === "catalogo") renderCatalog();
   if (name === "recomendaciones") renderRecommendations();
+  if (name === "metodo") renderMethodLive();
   if (name === "inicio") renderHome();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -547,6 +597,7 @@ function showToast(msg) {
 function refreshAfterInteraction() {
   renderUserArea();
   if (activeView === "recomendaciones") renderRecommendations();
+  if (activeView === "metodo") renderMethodLive();
   if (activeView === "inicio") renderHome();
   if ($("#carModal").classList.contains("open")) renderCarModal();
 }
@@ -613,6 +664,9 @@ function bindEvents() {
 
     const recoReg = e.target.closest("#recoRegister, #recoRegister2");
     if (recoReg) { openAuth(); return; }
+
+    const methodReg = e.target.closest("#methodRegister");
+    if (methodReg) { openAuth(); return; }
 
     const logout = e.target.closest("#logoutBtn");
     if (logout) {
